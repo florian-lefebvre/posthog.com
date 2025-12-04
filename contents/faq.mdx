@@ -1,146 +1,140 @@
 ---
-title: FAQ
+title: FAQs
 sidebar: Docs
 showTitle: true
 ---
 
-## About PostHog
+import { ComparisonTable } from 'components/ComparisonTable'
+import { ComparisonRow } from 'components/ComparisonTable/row'
 
-### What is PostHog?
+Have a question not covered here? [Let us know](http://app.posthog.com/home#supportModal).
 
-PostHog is an all-in-one suite of dev tools including product analytics, web analytics, session replay, heatmaps, feature flags, experiments, surveys, and more. Our mission is to equip every developer to build successful products. 
+## What is the difference between web analytics and product analytics?
 
-We're open source, free-to-use, and self-serve.
+Web analytics is a streamlined experience for tracking and monitoring your most important website metrics. Product analytics is a more powerful and flexible experience for tracking your product.
 
-### What does it do?
+For a more detailed description of the difference, check out our page on [web vs product analytics](/docs/web-analytics/web-vs-product-analytics).
 
-PostHog helps developers understand how users use their product, figure out ways to improve it, and ship new features faster. It does this through features like:
+## How much does web analytics cost?
 
-- Anonymous and identified event capture, supports both autocapture and custom events
-- Frontend and backend SDKs
-- API for capture, flags, creating and managing metadata
-- Product analytics with trends, funnels, retention, SQL, and more
-- A simplified web analytics dashboard with session duration, bounce rates, and channel analysis
-- Session replays with event timeline, console and performance capture, and mobile recording
-- Heatmaps, clickmaps, scrollmaps
-- Feature flags with multivariant options, percentage and targeted rollouts, and local evaluation
-- Experiments with multivariate testing
-- Surveys with both no-code and API options
-- A data warehouse to import and query data from external sources alongside PostHog
-- Batch exports to popular warehouse destinations
-- Combine events into actions, anonymous and identified users, cohorts, and groups for analysis
+Web analytics is no additional cost on top of product analytics. Events are used between both, and follow [product analytics' pricing](/product-analytics#pricing).
 
-TLDR; All the tools you need to build a successful product.
+## Where is my world map?
 
-### Does it work with my stack?
+All good web analytics dashboards need to include a world map. Ours includes it too. If you can't see it, you need to enable the [GeoIP transformation](https://app.posthog.com/pipeline/transformations?search=GeoIP) in Data pipelines.
 
-Yes. PostHog can be in a range of languages and frameworks across web, backend, and mobile. You can use it through:
+## Do stats include bots and crawlers?
 
-- An [HTML snippet](/docs/libraries/js) that goes inside your `<head>` tags.
-- One of our [15+ libraries](/docs/libraries) covering the main programming languages and frameworks
-- Our [API](/docs/api)
+No, we automatically block bots and crawlers. You can see exactly which ones [we block here](https://github.com/PostHog/posthog-js/blob/main/packages/browser/src/utils/blocked-uas.ts).
 
-This means that it doesn't matter what your stack is - you can use PostHog with it.
+## Why is my pageview/user count different on PostHog than my other analytics tool?
 
-### Does PostHog support mobile apps? 
+### 1. Ad blockers
 
-Yes. PostHog has SDKs for iOS, Android, React Native, Flutter, and more. All of them support event capture, feature flags, and experiments. Some also support autocapture and session replay.
+*Affects: visitor count, session count, pageview count*
 
-### How much does PostHog cost?
+Around 1 in 3 internet users use an ad blocker, more in some demographics, with 25-34 being the highest.
 
-PostHog is free to use and has a generous free plan. See [our pricing page](/pricing) for more details.
+Google Analytics is blocked by almost every ad blocker, whereas other analytics tools are not always blocked. Additionally, you can use a [reverse proxy](/docs/advanced/proxy) which makes it harder for ad blockers to block our traffic.
 
-### Is there an enterprise offering?
+### 2. Different methods of counting unique users
 
-Yes, it includes:
+*Affects: visitor count*
 
-- SAML SSO enforcement
-- Custom MSA
-- Priority training, support
-- Advanced permissions
-- Audit logs
+In PostHog, you can [identify](/docs/product-analytics/identify) anonymous users across with the same distinct ID across visitors and devices they are correctly counted as one user. Analytics tools that don't allow for identifying users would incorrectly count these as multiple users.
 
-Find out more on [the pricing page](/pricing) or [get in touch](/talk-to-a-human) to learn more.
+Cookieless trackers, like [Plausible](/blog/posthog-vs-plausible) and Vercel, track users by combining a few properties into a hash. This includes the user agent, IP address, and a daily salt. Because the salt changes every day, a user that visits your site 7 days in a row counts as 7 different users in these tools. In PostHog, if the user is identified, or if you are using cookies, they are correctly counted as a single user. 
 
-### How is PostHog different from other tools?
+These cookieless trackers also incorrectly count the same user on different devices as different visitors, as the user agent would differ.
 
-1. We have all the tools in one.
-2. We cost less, have a free plan, and have scalable, transparent pricing.
-3. We are open source.
-4. We are built for engineers.
+### 3. Different methods of tracking sessions
 
-There are many specific differences. Check out our blog for [comparisons](/posts). 
+*Affects: session count*
 
-### Are you hiring?
+A [session](/docs/data/sessions) is a grouping of user activity, which starts on the first event (e.g. pageview) and ends after 30 minutes of inactivity. By default, we store the user's current session ID in a cookie. Other tools might have a different timeout period or a different way of storing the session state which can affect the count.
 
-Yes, come help us make PostHog even better. We would love to have you [join us](/careers).
+### 4. Bot detection
 
-## About the software
+*Affects: visitor count, session count, pageview count*
 
-### Is PostHog updated regularly?
+Some traffic to your site might be bots like search engines crawlers, archivers, or content scrapers. You may want some of these to be able to access your site, but you don't want them to appear in your analytics data. Different tools use different methods, which may result in different visitor or page view counts.
 
-Yes. We release continually and have a world-class team working daily on making the product better.
+Our client-side bot detection code is available on [GitHub](https://github.com/PostHog/posthog-js/blob/main/packages/browser/src/utils/blocked-uas.ts) (pull requests welcome!) and we automatically prevent detected bots from sending events.
 
-Check out our [changelog](/changelog) to see what's new.
+You can also block custom user agents by setting the `custom_blocked_useragents` [config](/docs/libraries/js/config) option if there's a specific user agent that you don't want to track - your custom user agent or maybe a bad actor you want to block.
 
-### How many companies use PostHog? Anyone famous?
+> **Note:** If you use Ahrefs, you need to switch to use the "Desktop" user agent. In other modes, the user agent doesn't contain information PostHog can use to block their crawl from analytics.
 
-We have tens of thousands of users from indie hackers to early-stage startups to high-growth scale ups to massive enterprises.
+## Why am I getting a lot of direct traffic?
 
-As proof, we have dozens of [customer stories](/customers), hundreds of reviews on [G2](https://www.g2.com/products/posthog/reviews), and an overwhelming amount of praise (and criticism) on social.
+Direct traffic usually refers to when a user enters the address to your website directly, but it also includes any traffic where the referrer is unknown or impossible to calculate. We use the `document.referrer` property, which might be hidden for a few reasons:
+* Some browsers and privacy extensions strip or hide the referrer, particularly in private browsing or incognito mode.
+* Links opened from an app (for example, a messaging or email app) won't have a referrer set. You can use UTM tags to help attribute links shared this way. Note that many apps, like the iOS Mail app, will strip ad-specific parameters like `gclid`, `fbclid`, etc.
+* Browsers won't include the referrer for links from HTTPS to HTTP.
+* Link tracking or redirection services may result in the original referrer being lost.
+* Websites can specify that the referrer should not be sent, by including the `referrerpolicy` meta tag in the page or `rel="noreferrer"` on the link.
 
-<p>We also have thousands of stars on GitHub (<span className="relative top-2"><StarRepoButton /></span> to be precise).</p>
+> **Note:** If you have auto-tagged traffic set up in Google Ads, parameters set this way do not appear as URL parameters, and therefore aren't available for us to use for attribution. You can set up tracking templates in Google Ads to add query parameters automatically.
 
-### Is PostHog buggy?
+## Why does my own site appear as a referrer?
 
-While there's always room for improvement, the software works well and we use it ourselves every day.
+This is called self-referral traffic, having a small amount (less than 5%) of self-referral traffic is normal, and it can happen for a few reasons:
 
-If you have any issues or feature requests, you can [raise a ticket in-app](https://us.posthog.com/home#supportModal).
+### Cross-domain tracking
 
-### Is this hard to set up?
+For tracking users across different domains or websites, for example a marketing site at `marketing.com` and an app at `app.com`, or in some cases between subdomains, you might need to set up [cross-domain tracking](/tutorials/cross-domain-tracking) to ensure that sessions are correctly attributed. This typically means you need to pass the user's `distinct_id` and `session_id` between domains but check the guide for complete instructions.
 
-No. You can [signup](/signup), install the snippet, and capture your first event in less than five minutes.
+This ensures that:
+- Campaign attribution is preserved across domain transitions
+- User journeys are tracked accurately from first touch to conversion
+- Analytics data from both sites is associated with the same user profile
 
-### I'm having trouble setting up PostHog. What should I do?
+### Session timeout
 
-1. Start by ensuring you have installed PostHog correctly. Try redoing whatever isn't working.
-2. Check the troubleshooting page of the product you are using, such as [product analytics](/docs/product-analytics/troubleshooting) or [feature flags](/docs/feature-flags/common-questions).
-3. Check our [status page](https://status.posthog.com/) to see if there are any issues.
-4. [Ask a question](/questions) in our community.
+1. A user visits a site (for example, `google.com`) that links to yours.
 
-### Can I self-host?
+2. The user clicks a link to your site. At this point, a new session starts and the referrer is `google.com`.
 
-Yes, the open source version of PostHog can be deployed with Docker Compose with no event limits. This is a good option for users who want to self-host for their hobby projects but is limited due to infrastructure complexity at scale. 
+3. The user walks away from their computer, and is inactive long enough for the session to expire (30 minutes by default).
 
-See our [self-hosting docs](/docs/self-host) for more information about how to deploy PostHog's open source version.
+4. User comes back to their computer, goes to the already-open browser tab with your site, and clicks an internal link. A new session starts and the referrer is your own site.
 
-### Will this make me better at my job?
+If your users are typically inactive for longer than 30 minutes within one period of activity, you can increase the `session_idle_timeout_seconds` setting in your [posthog-js configuration](/docs/libraries/js/config).
 
-If your job requires you to understand users and ship a product they want, then yes.
+## Why does PostHog impact my PageSpeed score?
 
-If you're a firefighter, probably not.
+The simple answer: PostHog, like any other web analytics tool, consumes resources (CPU) and execution time to load the resources that make it work. This isn't without cost, but PageSpeed Insights [may make this cost seem larger than it actually is](https://infrequently.org/2025/11/performance-inequality-gap-2026/#networks). You can use PostHog to [autocapture web vitals](/docs/web-analytics/web-vitals) to give you a more realistic picture of your users' experiences.
 
-## Community
+### How do we optimize how PostHog loads on your website?
 
-### What's the community like?
+We try our best to only include code necessary for PostHog to function, but we do have multiple features, from autocapture to session replay to surveys, that need to load.
 
-Active and growing. 
+We load most of these assets from an external `.js` file **asynchronously**. This means it doesn't block other which minimizes the impact on First Contentful Paint (FCP) and Largest Contentful Paint (LCP). We also serve these assets from a CDN to speed them up.
 
-This community is active on our [community forum](/questions), [GitHub](https://github.com/PostHog), and [socials](https://x.com/posthog). 
+We also optimize our assets specifically for PageSpeed Insights whenever possible. For example, we recently [removed legacy JavaScript](https://github.com/PostHog/posthog-js/pull/1480) required to support IE 11, which PageSpeed Insights generated a warning about.
 
-If you are active and helpful, we might toss you some free merch. 
+### How can you optimize your PageSpeed score?
 
-### How can I contribute?
+It's worth noting that the PageSpeed score doesn't directly impact search rankings. Although speed matters for user experience, there is no evidence to suggest Google uses data from PageSpeed Insight directly in its search ranking algorithm. [Leaks about the search ranking algorithm](https://ipullrank.com/google-algo-leak) don't mention PageSpeed as important to search rankings. Optimizing your site speed can improve your user experience and lead to more clicks and fewer bounces, which can improve your search rankings, but any positive or negative impact on rankings is based on user behavior, not this arbitrary score.
 
-We love contributions big or small. You can be helpful by:
+Here are some tips:
 
-1. Reporting bugs or issues. 
-2. Voting on [our roadmap](/roadmap).
-3. Open a PR (see our instructions on [developing PostHog locally](/handbook/engineering/developing-locally)).
-4. Submit a feature request.
+1. Update your PostHog version and/or check you have the latest version of the snippet (by copying and pasting it from your project settings). We continually ship improvements and optimizations that you need to update to take advantage of.
 
-[See our contributing guide](/docs/contribute) for more.
+2. Move the PostHog snippet down in your header, below other scripts. This can impact loading time.
 
-### What are the docs like?
+3. Although we don't recommend it, you could lazy load PostHog by having it trigger on scroll or a timer. This can miss initial events, start session replays later, cause lower event counts, and delay other features. 
 
-Our docs are a top priority to us and are updated **daily**. [Check them out](/docs) for yourself.
+4. Utilize server-side tracking. We have a range of SDKs for backend languages and frameworks you can use to capture events and use the features of PostHog without needing to load any code on the client side.
+
+5. Keep an eye on your [web vitals](/docs/web-analytics/web-vitals) to see if there are any pages with worse performance.
+
+6. Try running PostHog's script in a web worker thanks to [partytown](https://partytown.qwik.dev/).
+
+## I am online, but the online user count is not reflecting my user
+
+The recent online user count reflects the number of users we've seen in the last 30 seconds.
+
+If users are online but not sending events (e.g., reading a nicely written blog post), they won't be included in the count.
+
+Ingestion delays can also cause the count not to update as expected.
